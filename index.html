@@ -15,20 +15,19 @@ const SETTINGS = {
   datapipe_id:         "bnfGSmkRDyri",
 
   // Shown on the consent page. A line left as "" is not shown.
-  researcher:          "Nguyễn Quốc Tuyển và Hoàng Diễm Phúc — Khoa Ngoại ngữ, Trường Đại học Mở Thành phố Hồ Chí Minh",
-  contact:             "tuyen.nq@ou.edu.vn và phuc.hd@ou.edu.vn",
+  researcher:          "Nguyễn Quốc Tuyển — Khoa Ngoại ngữ, Trường Đại học Mở Thành phố Hồ Chí Minh",
+  contact:             "tuyen.nq@ou.edu.vn",
   ethics:              "",   // committee and approval number: add them before the first real participant
   reward:              "",
-  minutes:             30,
+  minutes:             25,
 
   // Timing in milliseconds
-  blank_ms:           500,   // empty screen before each trial
-  fixation_ms:        500,   // +
+  blank_ms:           500, fixation_ms: 500,   // empty screen before each trial, then +
   mask_ms:            500,   // ##### (same length as the prime)
   prime_ms:            50,   // prime
+  target_brackets:      4,   // >>>>学生<<<<: the target covers the whole prime (Li et al., 2024). 0 removes the brackets
   backward_mask_ms:     0,   // set to 50 only if pilot participants can read the primes
-  deadline_ms:       2000,   // longest time allowed to answer
-  vocabulary_ms:    15000,   // longest time for each word of the vocabulary check
+  deadline_ms:       2500,   // longest time allowed to answer (as in Yu & Kong, 2026)
 
   // Data quality
   trials_per_block:    34,   // a break after every 34 trials
@@ -277,22 +276,22 @@ const SLOW_EXAMPLES = [["tủ lạnh", "冰箱", "bàn ghế"], ["potato", "月�
   fieldset { border: 0; margin: 0 0 20px; padding: 0; } legend { font-weight: 600; padding: 0; }
   .option { display: inline-flex; margin: 8px 28px 0 0; } .option.stacked { display: flex; margin: 8px 0 0; }
   #jspsych-survey-html-form { width: 100%; max-width: 780px; }
-  .time { height: 4px; background: #e6e9ee; border-radius: 2px; overflow: hidden; margin: 0 0 28px; }
-  .time i { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: run linear forwards; }
-  @keyframes run { to { transform: scaleX(0); } }
   .row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; } .row.middle { justify-content: center; }
   .good { color: var(--good); } .slow { color: var(--slow); } .bad { color: var(--bad); }
   .stim { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; visibility: hidden; white-space: pre; user-select: none; }
   #dots { display: flex; gap: 10px; height: 28px; align-items: center; justify-content: center; color: var(--accent); font-size: 18px; } .dot { visibility: hidden; }
   .fix, .latin { font: 32px/1 "Courier New", "Liberation Mono", monospace; }
   .zh { font: 56px/1 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
-  .sample { font: 22px/1 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; white-space: nowrap; }
+  .bracket { font: 32px/1 "Courier New", "Liberation Mono", monospace; margin: 0 4px; } .sample { font: 22px/1 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; white-space: nowrap; }
   .feedback { font-size: 26px; font-weight: 700; text-align: center; }
   .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; text-align: center; margin: 32px 0; }
   .choice .latin { display: block; margin-bottom: 20px; } .choice kbd { font-size: 20px; padding: 4px 16px; }
-  .vocab { text-align: center; } .vocab form { max-width: 460px; margin: 28px auto 0; text-align: left; }
-  .vocab .latin { font-size: 40px; } .vocab .zh, .vocab .latin { user-select: none; }
-  .vocab > .help { margin-bottom: 24px; }
+  .words { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 20px 0 4px; }
+  .word { position: relative; margin: 0; } .word input { position: absolute; opacity: 0; }
+  .word span { display: flex; align-items: center; justify-content: center; height: 50px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 18px; font-weight: 400; cursor: pointer; user-select: none; }
+  .word span[lang="zh-CN"] { font: 25px/1 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; } .word span:hover { background: #f3f4f6; }
+  .word input:checked + span { background: #fef2f2; border: 2px solid var(--bad); color: var(--bad); } .word input:checked + span::after { content: "✕"; position: absolute; top: 3px; right: 7px; font: 13px/1 sans-serif; }
+  .word input:focus-visible + span { outline: 3px solid #9cc3ee; outline-offset: 1px; }
 </style>
 </head>
 <body>
@@ -315,7 +314,7 @@ const SLOW_EXAMPLES = [["tủ lạnh", "冰箱", "bàn ghế"], ["potato", "月�
     <p>Chào bạn, cảm ơn bạn đã quan tâm đến nghiên cứu này. Trước khi bắt đầu, vui lòng đọc kỹ các thông tin dưới đây để quyết định có tham gia hay không.</p>
 
     <h3>1. Mục đích và quy trình thực hiện</h3>
-    <p>Nghiên cứu này tìm hiểu cách con người đọc và nhận diện các cặp chữ Hán thành từ có nghĩa trong điều kiện thời gian ngắn. Nếu đồng ý tham gia, bạn sẽ ngồi trước máy tính, quan sát các cặp chữ Hán hiện lần lượt giữa màn hình và nhấn phím để trả lời xem đó có phải là từ có nghĩa hay không. Tiếp theo là một phần kiểm tra bổ sung ngắn và phần gõ nghĩa của một số từ tiếng Trung và tiếng Anh. Cuối buổi sẽ có một vài câu hỏi ngắn để ghi nhận trải nghiệm của bạn. Tổng thời gian thực hiện khoảng <b><span data-fill="minutes"></span> phút</b>.</p>
+    <p>Nghiên cứu này tìm hiểu cách con người đọc và nhận diện các cặp chữ Hán thành từ có nghĩa trong điều kiện thời gian ngắn. Nếu đồng ý tham gia, bạn sẽ ngồi trước máy tính, quan sát các cặp chữ Hán hiện lần lượt giữa màn hình và nhấn phím để trả lời xem đó có phải là từ có nghĩa hay không. Tiếp theo là một phần kiểm tra bổ sung ngắn và phần đánh dấu những từ tiếng Trung và tiếng Anh mà bạn không biết nghĩa. Cuối buổi sẽ có một vài câu hỏi ngắn để ghi nhận trải nghiệm của bạn. Tổng thời gian thực hiện khoảng <b><span data-fill="minutes"></span> phút</b>.</p>
 
     <h3>2. Điều kiện tham gia và yêu cầu thiết bị</h3>
     <p>Bạn có thể tham gia nếu từ <b>18 tuổi trở lên</b>, có thị lực bình thường (hoặc đã đeo kính điều chỉnh) và hiện đang sử dụng <b>máy tính để bàn hoặc laptop có bàn phím vật lý</b> (không sử dụng điện thoại hoặc máy tính bảng). Khuyến nghị dùng trình duyệt Chrome hoặc Edge phiên bản mới.</p>
@@ -433,7 +432,9 @@ function present(box, steps, kind, looks, onLast, onEnd) {
   };
 }
 
-/* One trial: blank, +, #####, prime, target. The durations measured on the screen are saved with each trial. */
+/* One trial: blank, +, #####, prime, target. The durations measured on the screen are saved with each trial.
+   A prime is often wider than two Chinese characters, so brackets on both sides of the target cover its outer letters. */
+const bracketed = word => { const side = mark => SETTINGS.target_brackets ? `<span class="bracket">${mark.repeat(SETTINGS.target_brackets)}</span>` : ""; return side("&gt;") + word + side("&lt;"); };
 class MaskedTrial {
   constructor(jsPsych) { this.jsPsych = jsPsych; }
   trial(display, t) {
@@ -443,7 +444,7 @@ class MaskedTrial {
       ["mask", t.mask, SETTINGS.mask_ms],
       ["prime", t.prime, t.prime_ms],
       ["back", t.mask, SETTINGS.backward_mask_ms],
-      ["target", t.target, t.target_ms]
+      ["target", bracketed(t.target), t.target_ms]
     ].filter(s => s[2] > 0);
     const awayBefore = away;
     const finish = async (response, pressed) => {
@@ -475,46 +476,6 @@ MaskedTrial.info = {
   data: { response: { type: TYPE.STRING }, rt: { type: TYPE.FLOAT }, mask_ms: { type: TYPE.FLOAT }, prime_ms: { type: TYPE.FLOAT }, timing_source: { type: TYPE.STRING }, interrupted: { type: TYPE.INT } }
 };
 
-/* One word of the vocabulary check. The time limit leaves enough time to type a known word, but not to look one up. */
-class VocabularyItem {
-  constructor(jsPsych) { this.jsPsych = jsPsych; }
-  trial(display, t) {
-    display.innerHTML = `<div class="page vocab">
-      <p class="help">${t.progress}</p>
-      <div class="time"><i style="animation-duration:${t.limit_ms}ms"></i></div>
-      <p><span class="${t.language === "zh" ? "zh" : "latin"}" lang="${t.language === "zh" ? "zh-CN" : "en"}">${t.word}</span></p>
-      <form autocomplete="off">
-        <label for="answer">Nghĩa tiếng Việt</label>
-        <input id="answer" type="text" spellcheck="false" autocomplete="off">
-        <p class="help" id="hint" aria-live="polite">Gõ không dấu cũng được.</p>
-        <div class="row"><button type="submit">Tiếp</button><button type="button" class="plain" id="unknown">Tôi không biết</button></div>
-      </form></div>`;
-    const box = $("#answer", display), start = performance.now(), awayBefore = away;
-    let firstKey = null;
-    const typed = () => box.value.trim().normalize("NFC");
-    const finish = (answer, dont_know, timed_out) => {
-      clearTimeout(timer);
-      this.jsPsych.finishTrial({ answer, dont_know, timed_out, rt: Math.round(performance.now() - start), first_key_ms: firstKey, interrupted: isAway || away > awayBefore ? 1 : 0 });
-    };
-    const timer = setTimeout(() => finish(typed(), typed() ? 0 : 1, 1), t.limit_ms);
-    box.focus();
-    box.addEventListener("input", () => { firstKey ??= Math.round(performance.now() - start); });
-    $("form", display).addEventListener("submit", e => {
-      e.preventDefault();
-      if (typed()) return finish(typed(), 0, 0);
-      $("#hint", display).textContent = "Hãy gõ nghĩa của từ, hoặc bấm “Tôi không biết”.";
-      $("#hint", display).classList.add("bad");
-      box.focus();
-    });
-    $("#unknown", display).addEventListener("click", () => finish("", 1, 0));
-  }
-}
-VocabularyItem.info = {
-  name: "vocabulary-item", version: "1.1.0",
-  parameters: { word: { type: TYPE.STRING }, language: { type: TYPE.STRING }, progress: { type: TYPE.STRING }, limit_ms: { type: TYPE.INT } },
-  data: { answer: { type: TYPE.STRING }, dont_know: { type: TYPE.INT }, timed_out: { type: TYPE.INT }, rt: { type: TYPE.INT }, first_key_ms: { type: TYPE.INT }, interrupted: { type: TYPE.INT } }
-};
-
 /* ---------- lists ---------- */
 const CONDITIONS = [["vi", "translation"], ["vi", "unrelated"], ["en", "translation"], ["en", "unrelated"]];
 function buildList(list) {
@@ -536,8 +497,8 @@ const COLUMNS = {
   start: ["participant", "list", "started", "browser", "os", "window", "screen_hz", "timing_errors", "trial_type"],
   priming: ["participant", "list", "trial", "item_id", "target_text", "lexicality", "prime_text", "prime_language", "relatedness", "response", "correct", "rt", "prime_ms", "mask_ms", "timing_source", "interrupted", "trial_type"],
   visibility: ["participant", "list", "trial", "item_id", "target_text", "prime_text", "prime_language", "other_word", "correct_side", "response", "correct", "prime_ms", "timing_source", "interrupted", "trial_type"],
-  vocabulary: ["participant", "list", "trial", "item_id", "word", "language", "expected_meaning", "answer", "dont_know", "auto_match", "rt", "first_key_ms", "timed_out", "interrupted", "trial_type"],
-  session: ["participant", "list", "started", "finished", "minutes", "browser", "os", "window", "screen_hz", "timing_errors", "practice_correct", "practice_rounds", "saw_prime", "saw_what", "times_away", "distracted", "looked_up", "technical_problem", "comment", "trial_type"],
+  vocabulary: ["participant", "list", "trial", "item_id", "word", "language", "known", "page", "page_ms", "trial_type"],
+  session: ["participant", "list", "started", "finished", "minutes", "browser", "os", "window", "screen_hz", "timing_errors", "practice_correct", "practice_rounds", "saw_prime", "saw_what", "times_away", "distracted", "technical_problem", "comment", "trial_type"],
   keep: ["participant", "list", "decided", "keep_data", "trial_type"],
   DELETE: ["participant", "list", "decided", "keep_data", "trial_type"]
 };
@@ -570,8 +531,6 @@ const saver = {
     document.body.appendChild(link); link.click(); link.remove();
   }
 };
-const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, " ").trim();
-
 /* ---------- the session ---------- */
 function run(participant, list) {
   const jsPsych = initJsPsych({ display_element: "app", on_finish: () => finishSession() });
@@ -595,7 +554,7 @@ function run(participant, list) {
   const cursor = show => () => document.body.classList.toggle("no-cursor", !show);
   const SPACE = "<kbd>Cách (Space)</kbd>", MASK = "########", finger = key => key === "j" ? "ngón trỏ tay phải" : "ngón trỏ tay trái";
   const both = (a, b) => `<p>${a}&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;${b}</p>`, rule = both(`<kbd>${KW}</kbd> = <b>TỪ CÓ NGHĨA</b>`, `<kbd>${KN}</kbd> = <b>KHÔNG PHẢI TỪ</b>`);
-  const samples = words => words.map(w => `<span class="sample" lang="zh-CN">${w}</span>`).join(", "), limit = Math.round(SETTINGS.deadline_ms / 1000);
+  const samples = words => words.map(w => `<span class="sample" lang="zh-CN">${w}</span>`).join(", "), limit = String(SETTINGS.deadline_ms / 1000).replace(".", ",");
   const T = [];
 
   /* Before every trial: wait if the participant has left full screen or stopped answering. */
@@ -614,7 +573,7 @@ function run(participant, list) {
     type: jsPsychInstructions, show_clickable_nav: true, allow_backward: true, allow_keys: false, show_page_number: true,
     page_label: "Trang", button_label_previous: "Quay lại", button_label_next: "Tiếp tục", on_load: cursor(true),
     pages: [`<div class="page"><h1>Cách thức hiển thị</h1>
-      <p>Trong mỗi lượt, bạn sẽ lần lượt thấy một dấu cộng <b>+</b>, tiếp theo là chuỗi ký hiệu <b>${MASK}</b>, và ngay sau đó là một <b>cặp chữ Hán</b> xuất hiện ở chính giữa màn hình.</p>
+      <p>Trong mỗi lượt, bạn sẽ lần lượt thấy một dấu cộng <b>+</b>, tiếp theo là chuỗi ký hiệu <b>${MASK}</b>, và ngay sau đó là một <b>cặp chữ Hán</b>${SETTINGS.target_brackets ? ` nằm giữa hai dãy dấu <b>${"&gt;".repeat(SETTINGS.target_brackets)}</b> và <b>${"&lt;".repeat(SETTINGS.target_brackets)}</b>` : ""} xuất hiện ở chính giữa màn hình.</p>
       <p>Hãy luôn hướng mắt nhìn vào vị trí dấu <b>+</b> ở tâm màn hình. Chuỗi ký hiệu <b>${MASK}</b> chỉ dùng để báo hiệu cặp chữ Hán sắp xuất hiện.</p></div>`,
     `<div class="page"><h1>Quy tắc nhấn phím</h1>
       <p>Nhiệm vụ của bạn là đọc <b>cặp chữ Hán</b> và quyết định thật nhanh xem đó có phải là một <b>từ có nghĩa</b> trong tiếng Trung hay không:</p>
@@ -725,37 +684,36 @@ function run(participant, list) {
       { part: "visibility", trial: i + 1, item_id: w.item_id, target_text: w.target_text, prime_text: prime, prime_language: w.prime_language, other_word: other, correct_side: sides[i] }));
   });
 
-  /* Vocabulary check: all Chinese targets and then the English primes of this list */
-  const byEnglish = Object.fromEntries(WORDS.map(w => [w[4], w]));
-  let chinese = shuffle(WORDS).map(w => ({ item_id: w[0], word: w[2], language: "zh", expected_meaning: w[3] }));
-  let english = shuffle(buildList(list).filter(r => r.lexicality === "word" && r.prime_language === "en"))
-    .map(r => ({ item_id: byEnglish[r.prime_text][0], word: r.prime_text, language: "en", expected_meaning: byEnglish[r.prime_text][3] }));
-  if (demo) { chinese = chinese.slice(0, 4); english = english.slice(0, 3); }
-  const vocabulary = [...chinese, ...english], seconds = Math.round(SETTINGS.vocabulary_ms / 1000);
-  T.push(page(`<h1>Kiểm tra từ vựng (phần cuối)</h1>
-    <p>Bạn sẽ thấy ${chinese.length} từ tiếng Trung, rồi ${english.length} từ tiếng Anh. Với mỗi từ, hãy gõ nghĩa tiếng Việt rồi nhấn phím <kbd>Enter</kbd>. Mỗi từ có ${seconds} giây.</p>
-    <p>Bây giờ bạn có thể bật lại bộ gõ tiếng Việt. Gõ không dấu cũng được.</p>
-    <p>Nếu không biết từ nào, hãy bấm “Tôi không biết”. Không biết cũng không sao và không ảnh hưởng gì đến bạn.</p>
-    <p><b>Xin đừng tra từ điển, dùng điện thoại hay hỏi người khác.</b> Chúng tôi cần biết chính xác bạn đã biết những từ nào.</p>
-    <p class="go">Nhấn phím ${SPACE} để bắt đầu.</p>`, { on_start: () => saver.save(name, "visibility", rows("visibility")) }));
-  vocabulary.forEach((v, i) => {
-    if (i === chinese.length) T.push(page(`<h1>Tiếp theo là từ tiếng Anh</h1><p>Còn ${english.length} từ. Bạn vẫn gõ nghĩa tiếng Việt như trước.</p><p class="go">Nhấn phím ${SPACE} để tiếp tục.</p>`));
-    T.push(pause, {
-      type: VocabularyItem, word: v.word, language: v.language, progress: `${i + 1} / ${vocabulary.length}`, limit_ms: SETTINGS.vocabulary_ms,
-      data: { part: "vocabulary", trial: i + 1, ...v }, on_load: cursor(true),
-      on_finish: d => { d.auto_match = plain(d.answer) === plain(v.expected_meaning) ? 1 : 0; }
-    });
-  });
+  /* Vocabulary check: people mark the words they don't know (all Chinese targets, then the English primes of this list).
+     The button says "I know all these words" until a word is marked, so nobody can skip a page without saying so. */
+  const itemOf = Object.fromEntries(WORDS.map(w => [w[4], w[0]])), chinese = shuffle(WORDS).map(w => ({ item_id: w[0], word: w[2], language: "zh" }));
+  const english = shuffle(buildList(list).filter(r => r.lexicality === "word" && r.prime_language === "en")).map(r => ({ item_id: itemOf[r.prime_text], word: r.prime_text, language: "en" }));
+  const pages = [chinese.slice(0, 34), chinese.slice(34), english];
+  pages.forEach((words, i) => T.push(form("vocabulary", `<h1>Kiểm tra từ vựng (phần cuối, trang ${i + 1}/${pages.length})</h1>
+    <p>${["Đây là những từ tiếng Trung trong phần chính.", "Đây là những từ tiếng Trung còn lại.", "Cuối cùng là một số từ tiếng Anh."][i]} Hãy nhấn chuột vào <b>những từ mà bạn không biết nghĩa</b>, kể cả những từ bạn không chắc nghĩa. Nhấn lần nữa để bỏ chọn.</p>
+    <p>Không biết từ nào cũng không sao và không ảnh hưởng gì đến bạn, nên bạn cứ trả lời đúng như thực tế nhé.</p>
+    <div class="words">${words.map(w => `<label class="word"><input type="checkbox" name="${w.item_id}" value="0"><span lang="${w.language === "zh" ? "zh-CN" : "en"}">${w.word}</span></label>`).join("")}</div>`, "", {
+    data: { part: "vocabulary", page: i + 1 },
+    on_start: () => { if (i === 0) saver.save(name, "visibility", rows("visibility")); },
+    on_load: () => {
+      cursor(true)(); scrollTo(0, 0);
+      const box = $("#jspsych-survey-html-form"), next = $("#jspsych-survey-html-form-next");
+      const label = () => { const n = box.querySelectorAll(":checked").length; next.value = n ? `Tiếp tục (${n} từ không biết)` : "Tôi biết tất cả các từ này"; };
+      label(); box.addEventListener("change", label);
+      box.addEventListener("keydown", e => { if (e.key === "Enter" && e.target !== next) e.preventDefault(); });
+    }
+  })));
+  const vocabularyRows = () => rows("vocabulary").flatMap(d => pages[d.page - 1].map((w, k) =>
+    ({ participant, list, trial: (d.page - 1) * 34 + k + 1, ...w, known: w.item_id in d.response ? 0 : 1, page: d.page, page_ms: Math.round(d.rt), trial_type: d.trial_type })));
 
   /* Closing questions */
   T.push(form("closing", `<h1>Vài câu hỏi cuối</h1>
     <p>Câu trả lời không ảnh hưởng đến quyền lợi của bạn. Xin hãy trả lời thật, vì điều này giúp chúng tôi hiểu đúng dữ liệu.</p>
     ${choose("distracted", "Trong lúc làm, bạn có bị gián đoạn hoặc mất tập trung không?", [[0, "Không"], [1, "Một chút"], [2, "Nhiều"]])}
-    ${choose("looked_up", "Ở phần kiểm tra từ vựng, bạn có tra từ điển, dùng điện thoại hoặc hỏi người khác không?", [[0, "Không"], [1, "Có"]])}
     ${choose("technical_problem", "Máy có bị giật, đứng hoặc chạy chậm không?", [[0, "Không"], [1, "Có"]])}
     <label for="comment">Bạn có nhận xét gì về thí nghiệm không? (không bắt buộc)</label>
     <textarea id="comment" name="comment" rows="3" maxlength="1000"></textarea>`, "Gửi",
-    { on_start: () => saver.save(name, "vocabulary", rows("vocabulary")) }));
+    { on_start: () => saver.save(name, "vocabulary", vocabularyRows()) }));
 
   const warn = e => { e.preventDefault(); };
   window.addEventListener("beforeunload", warn);
